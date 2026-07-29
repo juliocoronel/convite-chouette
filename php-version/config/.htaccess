@@ -1,0 +1,2 @@
+# Proteger arquivos de configuração contra acesso direto
+Require all denied

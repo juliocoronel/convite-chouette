@@ -1,0 +1,12 @@
+!.env.example
+*.log
+.DS_Store
+.env*
+.next/
+coverage/
+node_modules/
+php-version/.htaccess
+php-version/create_*.php
+php-version/deploy*.sh
+php-version/deploy_now.sh
+php-version/setup_db.php
