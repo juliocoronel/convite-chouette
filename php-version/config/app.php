@@ -112,7 +112,7 @@ function resetConfig(): bool
             'whatsappMessage'             => 'Meu nome é [INFORME SEU NOME] Gostaria de confirmar minha presença no Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto, no dia 20/8, às 19:00 horas.',
             'shareMessage'                => 'Olá! Tenho o prazer de convidar você para o Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto.\n\nUma nova estação está prestes a florescer.\n\nConfira todos os detalhes do evento e confirme sua presença:\n\n[LINK DO CONVITE]',
             'guestName'                   => '',
-            'backgroundImage'             => 'assets/images/chouette_bg.jpg',
+            'backgroundImage'             => 'assets/images/img-bg.webp',
             'logoUrl'                     => '',
             'invitationUrl'               => '',
             'whatsappConfirmationNumber'  => '5517981430356',            'adminPassword'               => 'chouette2026',

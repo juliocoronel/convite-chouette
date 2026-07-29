@@ -62,7 +62,7 @@ if ($authenticated) {
             'confirmationText' => 'Por gentileza, confirme sua presença com a nossa equipe.',
             'whatsappMessage' => 'Meu nome é [INFORME SEU NOME] Gostaria de confirmar minha presença no Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto, no dia 20/8, às 19:00 horas.',
             'shareMessage' => 'Olá! Tenho o prazer de convidar você para o Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto.\n\nUma nova estação está prestes a florescer.\n\nConfira todos os detalhes do evento e confirme sua presença:\n\n[LINK DO CONVITE]',
-            'guestName' => '', 'backgroundImage' => 'assets/images/chouette_bg.jpg',
+            'guestName' => '', 'backgroundImage' => 'assets/images/img-bg.webp',
             'logoUrl' => '', 'invitationUrl' => '',
             'whatsappConfirmationNumber' => '5517981430356',
             'primaryColor' => '#fdfcf9', 'secondaryColor' => '#4A5D4E', 'accentColor' => '#C5B358',
@@ -87,75 +87,87 @@ if (!$authenticated):
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #EBE9E2;
+      background: #f3efe9;
       padding: 2rem;
     }
     .login-box {
-      background: white;
-      padding: 2.5rem;
-      border: 1px solid var(--color-border);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
-      max-width: 360px;
+      background: #FEFCF9;
+      padding: 3rem 2.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      max-width: 380px;
       width: 100%;
       text-align: center;
     }
+    .login-box::before {
+      content: '✦ ✦ ✦';
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.5em;
+      color: #C4A265;
+      margin-bottom: 1.5rem;
+    }
     .login-logo {
-      width: 48px;
-      height: 48px;
-      background: var(--color-secondary);
-      border-radius: var(--radius-sm);
+      width: 56px;
+      height: 56px;
+      background: #8C4A32;
       display: flex;
       align-items: center;
       justify-content: center;
       color: white;
-      font-family: var(--font-serif);
+      font-family: 'Playfair Display', 'Georgia', serif;
       font-size: 1.75rem;
+      font-weight: 700;
       margin: 0 auto 1rem;
     }
     .login-title {
-      font-family: var(--font-serif);
-      font-size: 1.25rem;
-      color: var(--color-secondary);
-      letter-spacing: 0.08em;
+      font-family: 'Playfair Display', 'Georgia', serif;
+      font-size: 1.5rem;
+      color: #8C4A32;
+      letter-spacing: 0.12em;
       margin-bottom: 0.25rem;
+      font-weight: 600;
     }
     .login-sub {
       font-size: 10px;
-      color: var(--color-muted);
+      color: #9C8A7A;
       text-transform: uppercase;
-      letter-spacing: 0.15em;
-      margin-bottom: 1.5rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 2rem;
+      font-weight: 500;
     }
     .login-input {
       width: 100%;
-      padding: 0.75rem;
-      border: 1px solid var(--color-border);
+      padding: 0.85rem;
+      border: 1px solid #E5DDD5;
       font-size: 0.9rem;
       text-align: center;
       outline: none;
-      transition: border-color var(--transition-fast);
-      background: var(--color-bg);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      background: white;
+      font-family: 'Montserrat', sans-serif;
     }
     .login-input:focus {
-      border-color: var(--color-secondary);
+      border-color: #8C4A32;
+      box-shadow: 0 0 0 3px rgba(140, 74, 50, 0.1);
     }
     .login-btn {
       width: 100%;
-      padding: 0.75rem;
-      background: var(--color-secondary);
+      padding: 0.85rem;
+      background: #8C4A32;
       color: white;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.2em;
       border: none;
       cursor: pointer;
       margin-top: 0.75rem;
-      transition: background var(--transition-fast);
+      transition: background 0.2s ease;
+      font-family: 'Montserrat', sans-serif;
     }
-    .login-btn:hover { background: #3d4d40; }
+    .login-btn:hover { background: #6E3824; }
     .login-error {
-      color: #e11d48;
+      color: #E11D48;
       font-size: 0.8rem;
       margin-top: 0.75rem;
     }
@@ -175,7 +187,7 @@ if (!$authenticated):
         <div class="login-error"><?= htmlspecialchars($error) ?></div>
       <?php endif; ?>
       <div style="margin-top: 1.5rem; font-size: 8px; color: var(--color-muted); letter-spacing: 0.1em;">
-        <a href="index.php" style="color: var(--color-secondary);">← Voltar ao convite</a>
+        <a href="index.php" style="color: #8C4A32;">← Voltar ao convite</a>
       </div>
     </div>
   </div>
@@ -196,92 +208,7 @@ endif; // fim login
   <style>
     .file-input-hidden { display: none; }
 
-    /* ── RSVP Modal ── */
-    .rsvp-overlay {
-      position: fixed; inset: 0; z-index: 9999;
-      background: rgba(0,0,0,0.5);
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; visibility: hidden;
-      transition: opacity 300ms ease, visibility 300ms ease;
-      padding: 1.5rem;
-    }
-    .rsvp-overlay.open { opacity: 1; visibility: visible; }
-
-    .rsvp-modal {
-      background: #fff; max-width: 380px; width: 100%;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-      transform: translateY(20px) scale(0.97);
-      transition: transform 300ms ease;
-    }
-    .rsvp-overlay.open .rsvp-modal { transform: translateY(0) scale(1); }
-
-    .rsvp-modal-header {
-      background: var(--color-secondary); color: #fff;
-      padding: 1.5rem; text-align: center; position: relative;
-    }
-    .rsvp-modal-header h3 {
-      font-family: var(--font-serif); font-size: 1.1rem;
-      letter-spacing: 0.06em; margin-bottom: 0.25rem;
-    }
-    .rsvp-modal-header p {
-      font-size: 10px; letter-spacing: 0.1em;
-      text-transform: uppercase; opacity: 0.8;
-    }
-
-    .rsvp-modal-body { padding: 1.5rem; }
-
-    .rsvp-field { margin-bottom: 1rem; }
-    .rsvp-field label {
-      display: block; font-size: 9px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.1em;
-      color: var(--color-muted); margin-bottom: 0.35rem;
-    }
-    .rsvp-field input {
-      width: 100%; padding: 0.7rem 0.75rem;
-      font-size: 0.9rem; border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm); outline: none;
-      transition: border-color 0.15s ease;
-      background: var(--color-bg);
-    }
-    .rsvp-field input:focus { border-color: var(--color-secondary); }
-
-    .rsvp-btn {
-      width: 100%; padding: 0.8rem;
-      background: var(--color-secondary); color: #fff;
-      font-size: 11px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.12em;
-      border: none; border-radius: var(--radius-sm);
-      cursor: pointer; transition: background 0.15s ease;
-    }
-    .rsvp-btn:hover { background: #3d4d40; }
-    .rsvp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .rsvp-close {
-      position: absolute; top: 0.75rem; right: 0.75rem;
-      background: none; border: none; color: rgba(255,255,255,0.7);
-      cursor: pointer; font-size: 1.25rem; line-height: 1;
-    }
-    .rsvp-close:hover { color: #fff; }
-
-    .rsvp-success {
-      display: none; text-align: center; padding: 1rem 0;
-    }
-    .rsvp-success-icon {
-      width: 48px; height: 48px; margin: 0 auto 0.75rem;
-      background: #059669; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .rsvp-success-icon svg { width: 24px; height: 24px; stroke: #fff; }
-    .rsvp-success h4 {
-      font-family: var(--font-serif); color: var(--color-secondary);
-      font-size: 1rem; margin-bottom: 0.25rem;
-    }
-    .rsvp-success p { font-size: 0.8rem; color: var(--color-muted); }
-
-    .rsvp-error {
-      display: none; font-size: 0.78rem; color: var(--color-error);
-      text-align: center; margin-bottom: 0.75rem;
-    }
+    .file-input-hidden { display: none; }
   </style>
 </head>
 <body>
@@ -399,37 +326,53 @@ endif; // fim login
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="21" x2="22" y2="21"/></svg>
           </button>
         </div>
-        <div class="preview-wrapper mobile" id="preview-wrapper">
-          <div class="invitation-card" id="invitation-card">
+        <div class="preview-wrapper mobile" id="preview-wrapper">            <div class="invitation-card" id="invitation-card">
+            <!-- Background -->
             <div class="card-bg">
               <div class="card-bg-image" style="background-image:url('<?= htmlspecialchars($config['backgroundImage'] ?? '') ?>')"></div>
-              <div class="card-bg-overlay"></div>
             </div>
+            <!-- Content -->
             <div class="card-content">
-              <div class="card-header">
-                <div class="card-brand"><?= htmlspecialchars($config['brandName'] ?? 'CHOUETTE') ?></div>
-                <div class="card-collab"><?= htmlspecialchars($config['collaboration'] ?? '') ?></div>
-              </div>
-              <div class="card-body">
-                <?php if (!empty($config['guestName'])): ?><p class="card-guest-name">Olá, <?= htmlspecialchars($config['guestName']) ?>!</p><?php endif; ?>
-                <p class="card-headline">&ldquo;<?= htmlspecialchars($config['headline'] ?? '') ?>&rdquo;</p>
-                <div class="card-event-title"><?= htmlspecialchars($config['eventTitle'] ?? '') ?></div>
-                <div class="card-divider"></div>
-                <div class="card-date"><?= htmlspecialchars($config['eventDate'] ?? '') ?></div>
+              <!-- TOP: Two-column editorial layout -->
+              <div class="card-top">
+                <div class="card-top-left">
+                  <div class="card-date-stacked">
+                    <div class="card-big-number"><?= htmlspecialchars(explode('/',$config['eventDate']??'20/8')[0]) ?></div>
+                    <div class="card-small-number"><?= str_pad((int)(explode('/',$config['eventDate']??'20/8')[1]??8),2,'0',STR_PAD_LEFT) ?></div>
+                  </div>
+                  <div class="card-month-syllables"><?php $mn=['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']; $mnName=strtoupper($mn[(int)(explode('/',$config['eventDate']??'20/8')[1]??8)]??'AGOSTO'); $letters=mb_str_split($mnName); foreach($letters as $l): ?><span class="card-month-syllable"><?= htmlspecialchars($l) ?></span><?php endforeach; ?></div>
+                </div>
+                <div class="card-top-divider"></div>
+                <div class="card-top-right">
+                  <div class="card-brand"><?= htmlspecialchars($config['brandName'] ?? 'CHOUETTE') ?></div>
+                </div>
                 <div class="card-meta"><?= htmlspecialchars($config['eventDay'] ?? '') ?> &bull; <?= htmlspecialchars($config['eventTime'] ?? '') ?></div>
-                <div class="card-location">
+                <div class="card-save-date">SAVE THE DATE</div>
+              </div>
+              <!-- Info Section -->
+              <div class="card-info">
+                <?php if (!empty($config['guestName'])): ?><p class="card-guest-name">&mdash; Olá, <?= htmlspecialchars($config['guestName']) ?>! &mdash;</p><?php endif; ?>
+                <div class="card-event-title"><?= htmlspecialchars($config['eventTitle'] ?? '') ?></div>
+                <p class="card-headline">&ldquo;<?= htmlspecialchars($config['headline'] ?? '') ?>&rdquo;</p>
+                <div class="card-location" style="margin-top:0.75rem;">
                   <?= htmlspecialchars($config['address'] ?? '') ?><br/>
                   <?= htmlspecialchars($config['neighborhood'] ?? '') ?>, <?= htmlspecialchars($config['city'] ?? '') ?><br/>
                   <span class="highlight"><?= htmlspecialchars($config['valetInfo'] ?? '') ?></span>
+                  <span class="card-collab-info">Collab <?= htmlspecialchars($config['collaboration'] ?? '') ?> e CHOUETTE</span>
                 </div>
               </div>
+              <!-- Action -->
               <div class="card-action">
-                <a href="https://wa.me/<?= $fixedWhatsApp ?>?text=<?= urlencode($config['whatsappMessage'] ?? '') ?>" target="_blank" rel="noopener noreferrer" class="btn-confirm">Confirmar Presença</a>
-                <a href="https://www.google.com/maps/search/?api=1&query=<?= urlencode(($config['address'] ?? '').', '.($config['neighborhood'] ?? '').', '.($config['city'] ?? '').', '.($config['state'] ?? '')) ?>" target="_blank" rel="noopener noreferrer" class="card-map-link">Ver localização no mapa</a>
+                <button type="button" class="btn-confirm" data-rsvp-open>Confirme sua Presença</button>
+                <a href="https://www.google.com/maps/search/?api=1&query=<?= urlencode(($config['address'] ?? '').', '.($config['neighborhood'] ?? '').', '.($config['city'] ?? '').', '.($config['state'] ?? '')) ?>" target="_blank" rel="noopener noreferrer" class="card-map-link">
+                  <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Ver localização no mapa
+                </a>
                 <p class="card-whatsapp-note">A confirmação será realizada pelo WhatsApp</p>
               </div>
             </div>
-            <div class="card-bottom-bar"></div>
+            <div class="card-bottom-line"></div>
+            <div class="card-collab">Collab <?= htmlspecialchars($config['collaboration'] ?? '') ?></div>
           </div>
         </div>
         <!-- Guests Section -->

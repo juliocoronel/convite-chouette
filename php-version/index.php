@@ -1,6 +1,7 @@
 <?php
 /**
  * CHOUETTE - Página Pública do Convite
+ * Editorial Edition
  */
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/app.php';
@@ -18,7 +19,7 @@ if (empty($config)) {
         'valetInfo' => 'Valet no local.',
         'confirmationText' => 'Por gentileza, confirme sua presença com a nossa equipe.',
         'whatsappMessage' => 'Meu nome é [INFORME SEU NOME] Gostaria de confirmar minha presença no Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto, no dia 20/8, às 19:00 horas.',
-        'shareMessage' => '', 'guestName' => '', 'backgroundImage' => 'assets/images/chouette_bg.jpg',
+        'shareMessage' => '', 'guestName' => '', 'backgroundImage' => 'assets/images/img-bg.webp',
         'invitationUrl' => '', 'whatsappConfirmationNumber' => '5517981430356',
     ];
 }
@@ -34,6 +35,18 @@ $dp = explode('/', $config['eventDate'] ?? '20/8');
 $evDay = (int)($dp[0] ?? 20); $evMon = (int)($dp[1] ?? 8); $evYr = 2026;
 $tp = explode(':', preg_replace('/[^0-9:]/', '', $config['eventTime'] ?? '19:00'));
 $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
+
+// Extract day number and month name from date
+$dayNumber = $dp[0] ?? '20';
+$monthNames = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+               'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+$monthNum = (int)($dp[1] ?? 8);
+$monthName = strtoupper($monthNames[$monthNum] ?? 'AGOSTO');
+$monthZero = str_pad($monthNum, 2, '0', STR_PAD_LEFT);
+
+// Syllable mapping for month names
+// Break month name into individual letters
+$syllables = mb_str_split($monthName);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -48,142 +61,76 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
   <?php if (!empty($config['backgroundImage'])): ?>
   <meta property="og:image" content="<?= htmlspecialchars($config['backgroundImage']) ?>" />
   <?php endif; ?>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎉</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
   <link rel="stylesheet" href="assets/css/style.css" />
-  <style>
-    .public-page { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #EBE9E2; padding: 1.5rem; }
-    .public-card-wrapper { margin-bottom: 1rem; animation: fadeIn 600ms ease; }
-    .public-footer { margin-top: 2rem; font-size: 9px; color: var(--color-muted); text-align: center; letter-spacing: 0.1em; }
-    .public-map-link { display: inline-block; font-size: 10px; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; text-decoration: none; transition: color 250ms ease; animation: fadeIn 800ms ease; margin-top: 0.75rem; }
-    .public-map-link:hover { color: var(--color-accent); }
-
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* ── RSVP Modal ── */
-    .rsvp-overlay {
-      position: fixed; inset: 0; z-index: 9999;
-      background: rgba(0,0,0,0.5);
-      display: flex; align-items: center; justify-content: center;
-      opacity: 0; visibility: hidden;
-      transition: opacity 300ms ease, visibility 300ms ease;
-      padding: 1.5rem;
-    }
-    .rsvp-overlay.open { opacity: 1; visibility: visible; }
-
-    .rsvp-modal {
-      background: #fff; max-width: 380px; width: 100%;
-      box-shadow: 0 30px 80px rgba(0,0,0,0.3);
-      transform: translateY(20px) scale(0.97);
-      transition: transform 300ms ease;
-    }
-    .rsvp-overlay.open .rsvp-modal { transform: translateY(0) scale(1); }
-
-    .rsvp-modal-header {
-      background: var(--color-secondary); color: #fff;
-      padding: 1.5rem; text-align: center;
-    }
-    .rsvp-modal-header h3 {
-      font-family: var(--font-serif); font-size: 1.1rem;
-      letter-spacing: 0.06em; margin-bottom: 0.25rem;
-    }
-    .rsvp-modal-header p {
-      font-size: 10px; letter-spacing: 0.1em;
-      text-transform: uppercase; opacity: 0.8;
-    }
-
-    .rsvp-modal-body { padding: 1.5rem; }
-
-    .rsvp-field { margin-bottom: 1rem; }
-    .rsvp-field label {
-      display: block; font-size: 9px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.1em;
-      color: var(--color-muted); margin-bottom: 0.35rem;
-    }
-    .rsvp-field input {
-      width: 100%; padding: 0.7rem 0.75rem;
-      font-size: 0.9rem; border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm); outline: none;
-      transition: border-color var(--transition-fast);
-      background: var(--color-bg);
-    }
-    .rsvp-field input:focus { border-color: var(--color-secondary); }
-
-    .rsvp-btn {
-      width: 100%; padding: 0.8rem;
-      background: var(--color-secondary); color: #fff;
-      font-size: 11px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.12em;
-      border: none; border-radius: var(--radius-sm);
-      cursor: pointer; transition: background var(--transition-fast);
-    }
-    .rsvp-btn:hover { background: #3d4d40; }
-    .rsvp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .rsvp-close {
-      position: absolute; top: 0.75rem; right: 0.75rem;
-      background: none; border: none; color: rgba(255,255,255,0.7);
-      cursor: pointer; font-size: 1.25rem; line-height: 1;
-      transition: color var(--transition-fast);
-    }
-    .rsvp-close:hover { color: #fff; }
-
-    .rsvp-success {
-      display: none; text-align: center; padding: 1rem 0;
-    }
-    .rsvp-success-icon {
-      width: 48px; height: 48px; margin: 0 auto 0.75rem;
-      background: var(--color-success); border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .rsvp-success-icon svg { width: 24px; height: 24px; stroke: #fff; }
-    .rsvp-success h4 {
-      font-family: var(--font-serif); color: var(--color-secondary);
-      font-size: 1rem; margin-bottom: 0.25rem;
-    }
-    .rsvp-success p { font-size: 0.8rem; color: var(--color-muted); }
-
-    .rsvp-error {
-      display: none; font-size: 0.78rem; color: var(--color-error);
-      text-align: center; margin-bottom: 0.75rem;
-    }
-  </style>
 </head>
 <body>
   <div class="public-page">
     <!-- Card -->
     <div class="public-card-wrapper">
       <div class="invitation-card">
+        <!-- Background -->
         <div class="card-bg">
           <div class="card-bg-image" style="background-image: url('<?= htmlspecialchars($config['backgroundImage'] ?? '') ?>')"></div>
-          <div class="card-bg-overlay"></div>
         </div>
+
+        <!-- Content -->
         <div class="card-content">
-          <div class="card-header">
-            <div class="card-brand"><?= htmlspecialchars($config['brandName'] ?? 'CHOUETTE') ?></div>
-            <div class="card-collab"><?= htmlspecialchars($config['collaboration'] ?? '') ?></div>
-          </div>
-          <div class="card-body">
-            <?php if (!empty($config['guestName'])): ?>
-              <p class="card-guest-name">Olá, <?= htmlspecialchars($config['guestName']) ?>!</p>
-            <?php endif; ?>
-            <p class="card-headline">&ldquo;<?= htmlspecialchars($config['headline'] ?? '') ?>&rdquo;</p>
-            <div class="card-event-title"><?= htmlspecialchars($config['eventTitle'] ?? '') ?></div>
-            <div class="card-divider"></div>
-            <div class="card-date"><?= htmlspecialchars($config['eventDate'] ?? '') ?></div>
+          <!-- TOP: Two-column editorial layout -->
+          <div class="card-top">
+            <!-- Left: Stacked Date + Syllables -->
+            <div class="card-top-left">
+              <div class="card-date-stacked">
+                <div class="card-big-number"><?= htmlspecialchars($dayNumber) ?></div>
+                <div class="card-small-number"><?= htmlspecialchars($monthZero) ?></div>
+              </div>
+              <div class="card-month-syllables">
+                <?php foreach ($syllables as $letter): ?>
+                  <span class="card-month-syllable"><?= htmlspecialchars($letter) ?></span>
+                <?php endforeach; ?>
+              </div>
+            </div>
+
+            <!-- Vertical Divider -->
+            <div class="card-top-divider"></div>
+
+            <!-- Right: Brand + Info -->
+            <div class="card-top-right">
+              <div class="card-brand"><?= htmlspecialchars($config['brandName'] ?? 'CHOUETTE') ?></div>
+            </div>
             <div class="card-meta"><?= htmlspecialchars($config['eventDay'] ?? '') ?> &bull; <?= htmlspecialchars($config['eventTime'] ?? '') ?></div>
-            <div class="card-location">
+            <div class="card-save-date">SAVE THE DATE</div>
+          </div>
+
+          <!-- Info Section -->
+          <div class="card-info">
+            <?php if (!empty($config['guestName'])): ?>
+              <p class="card-guest-name">— Olá, <?= htmlspecialchars($config['guestName']) ?>! —</p>
+            <?php endif; ?>
+            <div class="card-event-title"><?= htmlspecialchars($config['eventTitle'] ?? '') ?></div>
+            <p class="card-headline">&ldquo;<?= htmlspecialchars($config['headline'] ?? '') ?>&rdquo;</p>
+            <div class="card-location" style="margin-top:0.75rem;">
               <?= htmlspecialchars($config['address'] ?? '') ?><br/>
               <?= htmlspecialchars($config['neighborhood'] ?? '') ?>, <?= htmlspecialchars($config['city'] ?? '') ?><br/>
               <span class="highlight"><?= htmlspecialchars($config['valetInfo'] ?? '') ?></span>
+              <span class="card-collab-info">Collab <?= htmlspecialchars($config['collaboration'] ?? '') ?> e CHOUETTE</span>
             </div>
           </div>
+
+          <!-- Action -->
           <div class="card-action">
-            <button type="button" class="btn-confirm" id="btn-confirm-rsvp">Confirmar Presença</button>
-            <a href="<?= htmlspecialchars($mapsUrl) ?>" target="_blank" rel="noopener noreferrer" class="card-map-link">Ver localização no mapa</a>
+            <button type="button" class="btn-confirm" id="btn-confirm-rsvp">Confirme sua Presença</button>
+            <a href="<?= htmlspecialchars($mapsUrl) ?>" target="_blank" rel="noopener noreferrer" class="card-map-link">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Ver localização no mapa
+            </a>
             <p class="card-whatsapp-note">A confirmação será realizada pelo WhatsApp</p>
           </div>
         </div>
-        <div class="card-bottom-bar"></div>
+
+        <!-- Bottom collab -->
+        <div class="card-bottom-line"></div>
+        <div class="card-collab">Collab <?= htmlspecialchars($config['collaboration'] ?? '') ?></div>
       </div>
     </div>
 
@@ -195,26 +142,20 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
           <div class="countdown-number" id="c-days">--</div>
           <div class="countdown-unit">Dias</div>
         </div>
-        <span class="countdown-colon">:</span>
         <div class="countdown-item">
           <div class="countdown-number" id="c-hours">--</div>
           <div class="countdown-unit">Horas</div>
         </div>
-        <span class="countdown-colon">:</span>
         <div class="countdown-item">
           <div class="countdown-number" id="c-minutes">--</div>
           <div class="countdown-unit">Min</div>
         </div>
-        <span class="countdown-colon">:</span>
         <div class="countdown-item">
           <div class="countdown-number" id="c-seconds">--</div>
           <div class="countdown-unit">Seg</div>
         </div>
       </div>
     </div>
-
-    <!-- Map Link -->
-    <a href="<?= htmlspecialchars($mapsUrl) ?>" target="_blank" rel="noopener noreferrer" class="public-map-link">Ver localização no mapa</a>
 
     <div class="public-footer">CHOUETTE &mdash; Event Invitation Studio</div>
   </div>
@@ -228,7 +169,6 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
         <p>Coquetel de Lançamento</p>
       </div>
       <div class="rsvp-modal-body">
-        <!-- Form -->
         <div id="rsvp-form">
           <div class="rsvp-field">
             <label for="rsvp-nome">Seu nome</label>
@@ -245,7 +185,6 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
           <div class="rsvp-error" id="rsvp-error"></div>
           <button type="button" class="rsvp-btn" id="rsvp-submit">Confirmar</button>
         </div>
-        <!-- Success -->
         <div class="rsvp-success" id="rsvp-success">
           <div class="rsvp-success-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -304,7 +243,6 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
     btnClose.addEventListener('click', closeModal);
     overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(); });
 
-    // Enter no campo nome dispara submit
     inputNome.addEventListener('keydown', function(e) { if (e.key === 'Enter') btnSubmit.click(); });
 
     btnSubmit.addEventListener('click', function() {
@@ -323,15 +261,12 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
       var acompanhantes = parseInt(inputAcomp.value) || 0;
       var telefone = inputTel.value.trim();
 
-      // Monta mensagem personalizada do WhatsApp
       var msg = decodeURIComponent('<?= rawurlencode($config['whatsappMessage'] ?? '') ?>');
       msg = msg.replace('[INFORME SEU NOME]', nome);
-      // Adiciona acompanhantes
       if (acompanhantes > 0) {
         msg += ' Acompanhado de ' + acompanhantes + ' pessoa(s).';
       }
 
-      // Salva no banco via API
       var payload = JSON.stringify({ name: nome, guests_count: acompanhantes + 1, phone: telefone });
 
       fetch('api/guests.php', {
@@ -342,7 +277,6 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
       .then(function(r) { return r.json(); })
       .then(function(data) {
         if (data && data.success === false) {
-          // API returned error - open WhatsApp directly
           var waUrl = 'https://wa.me/<?= $fixedWhatsApp ?>?text=' + encodeURIComponent(msg);
           window.open(waUrl, '_blank');
           closeModal();
@@ -350,17 +284,13 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
           btnSubmit.textContent = 'Confirmar';
           return;
         }
-        // Mostra sucesso
         formDiv.style.display = 'none';
         successDiv.style.display = 'block';
 
-        // Abre WhatsApp após 1s
         setTimeout(function() {
           var waUrl = 'https://wa.me/<?= $fixedWhatsApp ?>?text=' + encodeURIComponent(msg);
           window.open(waUrl, '_blank');
-          // Fecha modal após abrir WhatsApp
           setTimeout(closeModal, 500);
-          // Reset após fechar
           setTimeout(function() {
             formDiv.style.display = 'block';
             successDiv.style.display = 'none';
@@ -373,7 +303,6 @@ $evHr = (int)($tp[0] ?? 19); $evMin = (int)($tp[1] ?? 0);
         }, 1000);
       })
       .catch(function() {
-        // Se a API falhar, abre WhatsApp mesmo assim
         var waUrl = 'https://wa.me/<?= $fixedWhatsApp ?>?text=' + encodeURIComponent(msg);
         window.open(waUrl, '_blank');
         closeModal();

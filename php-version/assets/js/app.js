@@ -89,36 +89,64 @@ const CHOUETTE = (() => {
 
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.address || ''}, ${c.neighborhood || ''}, ${c.city || ''}, ${c.state || ''}`)}`;
 
+    // Parse month from date
+    const dateParts = (c.eventDate || '20/8').split('/');
+    const dayNumber = dateParts[0] || '20';
+    const monthNum = parseInt(dateParts[1] || 8);
+    const monthNames = ['', 'Janeiro', 'Fevereiro', 'Mar\u00e7o', 'Abril', 'Maio', 'Junho',
+               'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const monthName = (monthNames[monthNum] || 'AGOSTO').toUpperCase();
+    const collab = c.collaboration || '';
+
+    function getMonthLetters(name) {
+      return name.split('');
+    }
+
     card.innerHTML = `
       <div class="card-bg">
         <div class="card-bg-image" style="background-image: url('${escapeHtml(c.backgroundImage || '')}')"></div>
-        <div class="card-bg-overlay"></div>
       </div>
       <div class="card-content">
-        <div class="card-header">
-          <div class="card-brand">${escapeHtml(c.brandName || 'CHOUETTE')}</div>
-          <div class="card-collab">${escapeHtml(c.collaboration || '')}</div>
-        </div>
-        <div class="card-body">
-          ${c.guestName ? `<p class="card-guest-name">Ol\u00e1, ${escapeHtml(c.guestName)}!</p>` : ''}
-          <p class="card-headline">&ldquo;${escapeHtml(c.headline || '')}&rdquo;</p>
-          <div class="card-event-title">${escapeHtml(c.eventTitle || '')}</div>
-          <div class="card-divider"></div>
-          <div class="card-date">${escapeHtml(c.eventDate || '')}</div>
+        <!-- TOP: Two-column editorial layout -->
+        <div class="card-top">
+          <div class="card-top-left">
+            <div class="card-date-stacked">
+              <div class="card-big-number">${escapeHtml(dayNumber)}</div>
+              <div class="card-small-number">${String(monthNum).padStart(2,'0')}</div>
+            </div>
+            <div class="card-month-syllables">${getMonthLetters(monthName).map(s => `<span class="card-month-syllable">${escapeHtml(s)}</span>`).join('')}</div>
+          </div>
+          <div class="card-top-divider"></div>
+          <div class="card-top-right">
+            <div class="card-brand">${escapeHtml(c.brandName || 'CHOUETTE')}</div>
+          </div>
           <div class="card-meta">${escapeHtml(c.eventDay || '')} &bull; ${escapeHtml(c.eventTime || '')}</div>
-          <div class="card-location">
+          <div class="card-save-date">SAVE THE DATE</div>
+        </div>
+        <!-- Info Section -->
+        <div class="card-info">
+          ${c.guestName ? `<p class="card-guest-name">&mdash; Ol\u00e1, ${escapeHtml(c.guestName)}! &mdash;</p>` : ''}
+          <div class="card-event-title">${escapeHtml(c.eventTitle || '')}</div>
+          <p class="card-headline">&ldquo;${escapeHtml(c.headline || '')}&rdquo;</p>
+          <div class="card-location" style="margin-top:0.75rem;">
             ${escapeHtml(c.address || '')}<br/>
             ${escapeHtml(c.neighborhood || '')}, ${escapeHtml(c.city || '')}<br/>
             <span class="highlight">${escapeHtml(c.valetInfo || '')}</span>
+            <span class="card-collab-info">Collab ${escapeHtml(c.collaboration || '')} e CHOUETTE</span>
           </div>
         </div>
+        <!-- Action -->
         <div class="card-action">
-          <button type="button" class="btn-confirm" data-rsvp-open>Confirmar Presen\u00e7a</button>
-          <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="card-map-link">Ver localiza\u00e7\u00e3o no mapa</a>
+          <button type="button" class="btn-confirm" data-rsvp-open>Confirme sua Presen\u00e7a</button>
+          <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="card-map-link">
+            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Ver localiza\u00e7\u00e3o no mapa
+          </a>
           <p class="card-whatsapp-note">A confirma\u00e7\u00e3o ser\u00e1 realizada pelo WhatsApp</p>
         </div>
       </div>
-      <div class="card-bottom-bar"></div>
+      <div class="card-bottom-line"></div>
+      <div class="card-collab">${collab ? 'Collab ' + escapeHtml(collab) : ''}</div>
     `;
   }
 
