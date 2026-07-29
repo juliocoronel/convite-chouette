@@ -7,21 +7,35 @@
 define('BASE_PATH', dirname(__DIR__));
 define('BASE_URL', getenv('BASE_URL') ?: 'http://localhost:8000');
 
+// Ambiente
+define('APP_ENV', getenv('APP_ENV') ?: 'development');
+
 // Timezone
 date_default_timezone_set('America/Sao_Paulo');
 
 // Configuração de erros (desative em produção)
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
+if (APP_ENV === 'production') {
+    error_reporting(E_ALL & ~E_NOTICE & ~E_STRICT & ~E_DEPRECATED);
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    ini_set('error_log', BASE_PATH . '/php_errors.log');
+} else {
+    error_reporting(E_ALL);
+    ini_set('display_errors', '1');
+}
+
+// Carregar configurações padrão
+$APP_DEFAULTS = require __DIR__ . '/defaults.php';
+
+function getDefaultConfig(): array {
+    global $APP_DEFAULTS;
+    return $APP_DEFAULTS;
+}
 
 /**
  * Retorna o valor de uma configuração do banco.
- *
- * @param string $key
- * @return string|null
  */
-function getConfig(string $key): ?string
-{
+function getConfig(string $key): ?string {
     try {
         $pdo  = getConnection();
         $stmt = $pdo->prepare('SELECT config_value FROM invitation_configs WHERE config_key = :key');
@@ -36,11 +50,8 @@ function getConfig(string $key): ?string
 
 /**
  * Retorna TODAS as configurações como array associativo.
- *
- * @return array
  */
-function getAllConfig(): array
-{
+function getAllConfig(): array {
     try {
         $pdo  = getConnection();
         $stmt = $pdo->query('SELECT config_key, config_value FROM invitation_configs');
@@ -58,14 +69,18 @@ function getAllConfig(): array
 }
 
 /**
- * Atualiza uma configuração no banco.
- *
- * @param string $key
- * @param string $value
- * @return bool
+ * Retorna config completa (banco + defaults para campos faltantes).
  */
-function updateConfig(string $key, string $value): bool
-{
+function getFullConfig(): array {
+    $defaults = getDefaultConfig();
+    $dbConfig = getAllConfig();
+    return array_merge($defaults, $dbConfig);
+}
+
+/**
+ * Atualiza uma configuração no banco.
+ */
+function updateConfig(string $key, string $value): bool {
     try {
         $pdo  = getConnection();
         $stmt = $pdo->prepare(
@@ -86,40 +101,16 @@ function updateConfig(string $key, string $value): bool
 
 /**
  * Reseta todas as configurações para os valores padrão.
- *
- * @return bool
  */
-function resetConfig(): bool
-{
+function resetConfig(): bool {
     try {
         $pdo = getConnection();
+        $defaults = getDefaultConfig();
 
-        $defaults = [
-            'brandName'                   => 'CHOUETTE',
-            'collaboration'               => 'Óticas Rio Preto',
-            'eventTitle'                  => 'Coquetel de lançamento Primavera-Verão Chouette',
-            'headline'                    => 'Uma nova estação está prestes a florescer.',
-            'presentationText'            => 'Venha celebrar conosco as tendências que irão marcar a nova temporada.',
-            'eventDate'                   => '20/8',
-            'eventDay'                    => 'Quinta-feira',
-            'eventTime'                   => '19:00 horas',
-            'address'                     => 'Rua XV de Novembro, 4125',
-            'neighborhood'                => 'Redentora',
-            'city'                        => 'São José do Rio Preto',
-            'state'                       => 'SP',
-            'valetInfo'                   => 'Valet no local.',
-            'confirmationText'            => 'Por gentileza, confirme sua presença com a nossa equipe.',
-            'whatsappMessage'             => 'Meu nome é [INFORME SEU NOME] Gostaria de confirmar minha presença no Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto, no dia 20/8, às 19:00 horas.',
-            'shareMessage'                => 'Olá! Tenho o prazer de convidar você para o Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto.\n\nUma nova estação está prestes a florescer.\n\nConfira todos os detalhes do evento e confirme sua presença:\n\n[LINK DO CONVITE]',
-            'guestName'                   => '',
-            'backgroundImage'             => 'assets/images/img-bg.webp',
-            'logoUrl'                     => '',
-            'invitationUrl'               => '',
-            'whatsappConfirmationNumber'  => '5517981430356',            'adminPassword'               => 'chouette2026',
-            'primaryColor'                => '#fdfcf9',
-            'secondaryColor'              => '#4A5D4E',
-            'accentColor'                 => '#C5B358',
-        ];
+        // Hash da senha padrão
+        if (!str_starts_with($defaults['adminPassword'], '$2y$')) {
+            $defaults['adminPassword'] = password_hash($defaults['adminPassword'], PASSWORD_DEFAULT);
+        }
 
         $stmt = $pdo->prepare(
             'INSERT INTO invitation_configs (config_key, config_value) 

@@ -1,12 +1,30 @@
+# CHOUETTE - Git Ignore
+
+# Environment files
+.env
+.env.local
+.env.production
 !.env.example
+
+# Logs
 *.log
+php_errors.log
+
+# OS files
 .DS_Store
-.env*
+Thumbs.db
+
+# Node
 .next/
 coverage/
 node_modules/
-php-version/.htaccess
-php-version/create_*.php
-php-version/deploy*.sh
-php-version/deploy_now.sh
+
+# PHP setup files (security)
 php-version/setup_db.php
+php-version/create_*.php
+php-version/migrate_*.php
+php-version/php_server.log
+
+# Deploy scripts with credentials
+php-version/deploy.sh
+php-version/deploy_now.sh

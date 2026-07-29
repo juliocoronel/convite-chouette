@@ -1,0 +1,61 @@
+# =============================================================
+# CHOUETTE - Convite Digital
+# Configurações Apache (.htaccess)
+# 
+# Este arquivo deve estar na pasta /convite no servidor
+# =============================================================
+
+# Forçar HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Segurança
+<IfModule mod_headers.c>
+    # Proteger contra clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Proteger contra XSS
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Proteger contra HTTPS downgrade
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Negar acesso a arquivos sensíveis
+<FilesMatch "\.(sql|md|env|txt|json|log)$">
+    Require all denied
+</FilesMatch>
+
+# Bloquear arquivos de setup/migração
+<FilesMatch "^(setup_db|create_guests|migrate_).*\.php$">
+    Require all denied
+</FilesMatch>
+
+# A pasta config/ é protegida pelo .htaccess interno
+# (config/.htaccess com "Require all denied")
+
+# Compressão Gzip
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>
+
+# Cache de assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/avif "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# PHP settings (se o host permitir)
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>

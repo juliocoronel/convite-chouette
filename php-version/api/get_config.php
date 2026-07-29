@@ -3,29 +3,33 @@
  * CHOUETTE API - GET /api/get_config.php
  * 
  * Retorna todas as configurações do convite em JSON.
+ * Endpoint público (para a página do convite).
  */
 
-header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/auth.php';
+
+sendCorsHeaders();
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
 
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../config/app.php';
+header('Content-Type: application/json; charset=utf-8');
 
 try {
-    $config = getAllConfig();
+    $config = getFullConfig();
+
+    // Remover dados sensíveis
+    unset($config['adminPassword']);
 
     if (empty($config)) {
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => 'Nenhuma configuração encontrada. Execute o schema.sql primeiro.',
+            'message' => 'Configurações não encontradas.',
         ]);
         exit;
     }
@@ -36,9 +40,10 @@ try {
         'data'    => $config,
     ]);
 } catch (Exception $e) {
+    error_log('CHOUETTE API Error: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => 'Erro interno: ' . $e->getMessage(),
+        'message' => 'Erro interno do servidor.',
     ]);
 }

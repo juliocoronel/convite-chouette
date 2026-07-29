@@ -2,29 +2,24 @@
 /**
  * CHOUETTE - Página Pública do Convite
  * Editorial Edition
+ * 
+ * Suporta personalização via URL: ?name=Maria
  */
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/config/app.php';
+require_once __DIR__ . '/config/auth.php';
 
-$config = getAllConfig();
-if (empty($config)) {
-    $config = [
-        'brandName' => 'CHOUETTE', 'collaboration' => 'Óticas Rio Preto',
-        'eventTitle' => 'Coquetel de lançamento Primavera-Verão Chouette',
-        'headline' => 'Uma nova estação está prestes a florescer.',
-        'presentationText' => 'Venha celebrar conosco as tendências que irão marcar a nova temporada.',
-        'eventDate' => '20/8', 'eventDay' => 'Quinta-feira', 'eventTime' => '19:00 horas',
-        'address' => 'Rua XV de Novembro, 4125', 'neighborhood' => 'Redentora',
-        'city' => 'São José do Rio Preto', 'state' => 'SP',
-        'valetInfo' => 'Valet no local.',
-        'confirmationText' => 'Por gentileza, confirme sua presença com a nossa equipe.',
-        'whatsappMessage' => 'Meu nome é [INFORME SEU NOME] Gostaria de confirmar minha presença no Coquetel de lançamento Primavera-Verão Chouette, collab Óticas Rio Preto, no dia 20/8, às 19:00 horas.',
-        'shareMessage' => '', 'guestName' => '', 'backgroundImage' => 'assets/images/img-bg.webp',
-        'invitationUrl' => '', 'whatsappConfirmationNumber' => '5517981430356',
-    ];
+sendCorsHeaders();
+
+$config = getFullConfig();
+
+// Suporte a personalização via URL: ?name=Maria
+$urlName = isset($_GET['name']) ? sanitizeInput($_GET['name'], 100) : '';
+if (!empty($urlName)) {
+    $config['guestName'] = $urlName;
 }
 
-$fixedWhatsApp = '5517981430356';
+$fixedWhatsApp = FIXED_WHATSAPP;
 $mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' . urlencode(
     ($config['address'] ?? '') . ', ' . ($config['neighborhood'] ?? '') . ', ' .
     ($config['city'] ?? '') . ', ' . ($config['state'] ?? '')
@@ -45,8 +40,24 @@ $monthName = strtoupper($monthNames[$monthNum] ?? 'AGOSTO');
 $monthZero = str_pad($monthNum, 2, '0', STR_PAD_LEFT);
 
 // Syllable mapping for month names
-// Break month name into individual letters
 $syllables = mb_str_split($monthName);
+
+// Registrar visualização (counter)
+try {
+    $pdo = getConnection();
+    // Criar tabela views se não existir
+    $pdo->exec("CREATE TABLE IF NOT EXISTS page_views (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        page VARCHAR(50) NOT NULL,
+        viewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        ip_address VARCHAR(45) DEFAULT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    
+    $stmt = $pdo->prepare('INSERT INTO page_views (page, ip_address) VALUES (:page, :ip)');
+    $stmt->execute([':page' => 'invitation', ':ip' => $_SERVER['REMOTE_ADDR'] ?? null]);
+} catch (Exception $e) {
+    // Silencioso - não quebrar a página por causa de analytics
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -63,6 +74,8 @@ $syllables = mb_str_split($monthName);
   <?php endif; ?>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#8C4A32" />
 </head>
 <body>
   <div class="public-page">
@@ -172,7 +185,7 @@ $syllables = mb_str_split($monthName);
         <div id="rsvp-form">
           <div class="rsvp-field">
             <label for="rsvp-nome">Seu nome</label>
-            <input type="text" id="rsvp-nome" placeholder="Digite seu nome completo" autocomplete="name" />
+            <input type="text" id="rsvp-nome" placeholder="Digite seu nome completo" autocomplete="name" required maxlength="255" />
           </div>
           <div class="rsvp-field">
             <label for="rsvp-acompanhantes">Acompanhantes</label>
@@ -180,7 +193,7 @@ $syllables = mb_str_split($monthName);
           </div>
           <div class="rsvp-field">
             <label for="rsvp-telefone">Seu WhatsApp <span style="font-weight:400;text-transform:none;letter-spacing:0;">(opcional)</span></label>
-            <input type="tel" id="rsvp-telefone" placeholder="Ex: 17 99800-0000" autocomplete="tel" />
+            <input type="tel" id="rsvp-telefone" placeholder="Ex: 17 99800-0000" autocomplete="tel" pattern="[\d\s\-+()]{10,20}" />
           </div>
           <div class="rsvp-error" id="rsvp-error"></div>
           <button type="button" class="rsvp-btn" id="rsvp-submit">Confirmar</button>
@@ -242,6 +255,7 @@ $syllables = mb_str_split($monthName);
     btnOpen.addEventListener('click', openModal);
     btnClose.addEventListener('click', closeModal);
     overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
 
     inputNome.addEventListener('keydown', function(e) { if (e.key === 'Enter') btnSubmit.click(); });
 
