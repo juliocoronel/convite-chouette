@@ -1,8 +1,0 @@
-{
-  "name": "Chouette Event Invitation",
-  "description": "Premium digital invitation system for Chouette events with WhatsApp integration and real-time editor.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

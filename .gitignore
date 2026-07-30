@@ -14,17 +14,20 @@ php_errors.log
 .DS_Store
 Thumbs.db
 
-# Node
+# Node (old project leftovers)
+node_modules/
 .next/
 coverage/
-node_modules/
 
-# PHP setup files (security)
+# PHP setup files (security - do not commit)
 php-version/setup_db.php
-php-version/create_*.php
-php-version/migrate_*.php
+php-version/create_guests_table.php
+php-version/migrate_status.php
 php-version/php_server.log
 
 # Deploy scripts with credentials
 php-version/deploy.sh
 php-version/deploy_now.sh
+
+# Personal documents
+*.pdf
